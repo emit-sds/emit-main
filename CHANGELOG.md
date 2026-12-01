@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v2.0.5](https://github.com/emit-sds/emit-main/compare/v2.0.4...v2.0.5)
+
+> 1 December 2026
+
+* Data volume and CMR checking utilities by @adamchlus in https://github.com/emit-sds/emit-main/pull/125
+* Compile metrics parallelization by @adamchlus in https://github.com/emit-sds/emit-main/pull/126
+* Added custom leapseconds file by @adamchlus in https://github.com/emit-sds/emit-main/pull/127
+* Updated l1b config paths by @adamchlus in https://github.com/emit-sds/emit-main/pull/128
+
 #### [v2.0.4](https://github.com/emit-sds/emit-main/compare/v2.0.3...v2.0.4)
 
 > 30 September 2026
