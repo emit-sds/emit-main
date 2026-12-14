@@ -38,6 +38,14 @@ MASK_VARS = {
                 "nodata_fraction" : "Screened Onboard Fraction",
             }
 
+CRS = {
+    "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"},
+    "type": "name",
+}
+
+def collection_header():
+    return '{\n    "type": "FeatureCollection",\n    "crs": ' + json.dumps(CRS) + ',\n    "features": [\n'
+
 def flatten_dict(d, parent_key="", sep="."):
     flattened = {}
     for k, v in d.items():
@@ -131,7 +139,7 @@ def gring_to_polygon(gring):
 
 def open_chunk(n, out_file_chunk_base):
     fh = open(f"{out_file_chunk_base}_{n}.json", "w")
-    fh.write('{\n    "type": "FeatureCollection",\n    "features": [\n')
+    fh.write(collection_header())
     return fh
 
 def close_chunk(fh):
@@ -199,7 +207,7 @@ def main():
     daac_index = 1
     fid_index = 1
     with open(out_file, "w") as f:
-        f.write('{\n    "type": "FeatureCollection",\n    "features": [\n')
+        f.write(collection_header())
         first = True
         for record in cursor:
             feat = make_feature(record, l1b_v, l2a_v, mask_v)
