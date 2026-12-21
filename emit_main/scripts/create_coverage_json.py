@@ -56,7 +56,7 @@ def flatten_dict(d, parent_key="", sep="."):
             flattened[new_key] = v
     return flattened
 
-def make_feature(record, l1b_v, l2a_v, mask_v):
+def make_feature(record, l1b_v, l2a_v, mask_v, l3rfl_v):
 
     record = flatten_dict(record)
     st = record.get('start_time')
@@ -126,6 +126,16 @@ def make_feature(record, l1b_v, l2a_v, mask_v):
         feature['properties']['L2A Mask Download'] = f'{mask_base}/{l2a_mask}/{l2a_mask}.nc'
         on_daac = True
 
+    if record.get(f'products.l3rfl.{l3rfl_v}.rfl_ummg.ummg_json_path'):
+        l3_base = f'https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL3RFL.0{l3rfl_v}'
+        l3_rfl = f'EMIT_L3_RFL_0{l3rfl_v}_{time_string}'
+        l3_rflunc = f'EMIT_L3_RFLUNCERT_0{l3rfl_v}_{time_string}'
+        l3_obs = f'EMIT_L3_OBS_0{l3rfl_v}_{time_string}'
+        feature['properties']['L3 Reflectance Download'] = f'{l3_base}/{l3_rfl}/{l3_rfl}.nc'
+        feature['properties']['L3 Reflectance Uncertainty Download'] = f'{l3_base}/{l3_rfl}/{l3_rflunc}.nc'
+        feature['properties']['L3 Observation Download'] = f'{l3_base}/{l3_rfl}/{l3_obs}.nc'
+        on_daac = True
+
     if on_daac is False:
         feature['properties']['style'] = {"weight":1,"opacity":1,"fillColor": "#f6c409", "color": "#f6c409"}
 
@@ -179,6 +189,7 @@ def main():
     l1b_v = dm.config["prod_versions"]["l1b"]
     l2a_v = dm.config["prod_versions"]["l2a"]
     mask_v = dm.config["prod_versions"]["mask"]
+    l3rfl_v = dm.config["prod_versions"]["l3rfl"]
 
     projection = {
         "gring": 1,
@@ -194,6 +205,7 @@ def main():
         f"products.l1b.{l1b_v}.rdn_ummg": 1,
         f"products.l2a.{l2a_v}.rfl_ummg": 1,
         f"products.mask.{mask_v}.maskTf_ummg": 1,
+        f"products.l3rfl.{l3rfl_v}.rfl_ummg": 1,
         "_id": 0,
     }
 
@@ -210,7 +222,7 @@ def main():
         f.write(collection_header())
         first = True
         for record in cursor:
-            feat = make_feature(record, l1b_v, l2a_v, mask_v)
+            feat = make_feature(record, l1b_v, l2a_v, mask_v, l3rfl_v)
 
             feat['properties']['FID_index'] = fid_index
             feat['properties']['DAAC_index'] = daac_index
